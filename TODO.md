@@ -1,1 +1,0 @@
-- instead of shipping tools together with binary, embed in binary itself? and separate gui , cli releases
