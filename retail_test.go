@@ -65,3 +65,23 @@ func TestJPContentDir(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestAddSDKMods(t *testing.T) {
+	dir := t.TempDir()
+	for _, f := range []string{"CoopProbe.dll", "readme.txt", "coop/CoopCore.dll"} {
+		os.MkdirAll(filepath.Dir(filepath.Join(dir, f)), 0o755)
+		os.WriteFile(filepath.Join(dir, f), []byte(f), 0o644)
+	}
+	var p Plan
+	if err := p.addSDKMods(dir); err != nil {
+		t.Fatal(err)
+	}
+	if len(p.SDKMods) != 1 || p.SDKMods[0] != "CoopProbe" {
+		t.Errorf("SDK mods %v, want only the top-level DLL", p.SDKMods)
+	}
+	for _, rel := range []string{"CoopProbe.dll", "readme.txt", "coop/CoopCore.dll"} {
+		if p.Retail[rel] == "" {
+			t.Errorf("%s not placed: %v", rel, p.Retail)
+		}
+	}
+}

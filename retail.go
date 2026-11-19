@@ -44,6 +44,40 @@ func (p *Plan) addRetailDir(dir string) error {
 	return err
 }
 
+// addSDKMods adds a mod's sdkMods folder: its files go into Retail/mods, the
+// DLLs at its top are ZHMModSDK mods.
+func (p *Plan) addSDKMods(dir string) error {
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, e := range ents {
+		if !e.IsDir() && strings.EqualFold(filepath.Ext(e.Name()), ".dll") {
+			p.SDKMods = append(p.SDKMods, strings.TrimSuffix(e.Name(), filepath.Ext(e.Name())))
+		}
+	}
+	return p.addRetailDir(dir)
+}
+
+// enableNewSDKMods turns on the ZHMModSDK mods whose DLL a deploy placed
+// for the first time; ones placed before keep whatever the user set.
+func enableNewSDKMods(cfg *Config, names []string, before, now map[string]string, log func(string, ...any)) {
+	for _, name := range names {
+		rel := name + ".dll"
+		if _, placed := before[rel]; placed {
+			continue
+		}
+		if _, ok := now[rel]; !ok {
+			continue
+		}
+		if err := setSDKMod(cfg, name, true); err != nil {
+			log("note: could not enable ZHMModSDK mod %s: %v", name, err)
+			continue
+		}
+		log("enabled ZHMModSDK mod %s", name)
+	}
+}
+
 func fileHash(path string) (string, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {

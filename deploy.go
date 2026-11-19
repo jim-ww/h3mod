@@ -265,6 +265,7 @@ func (d *Deployer) Deploy(ctx context.Context, skipUnsupported bool, out string)
 		if err != nil {
 			return errors.Join(err, state.save(d.statePath()))
 		}
+		enableNewSDKMods(d.cfg, p.SDKMods, placed, nowRetail, d.log)
 	} else if err != nil {
 		return err
 	}

@@ -39,6 +39,7 @@ type Plan struct {
 	Reordered bool                      // cfg.Enabled changed and needs saving
 	Server    serverState               // what Peacock reads from the deploy summary
 	Retail    map[string]string         // files for Retail/mods: path there -> source
+	SDKMods   []string                  // ZHMModSDK mods (DLL names) among them, from sdkMods
 
 	entity   map[uint64]*entityJob // by TEMP hash
 	wwev     map[uint64]*wwevJob   // by WWEV hash
@@ -224,6 +225,11 @@ func (p *Plan) addMod(m *Mod, selected []string) error {
 		}
 		for _, f := range c.PeacockPlugins {
 			p.Server.plugins = append(p.Server.plugins, filepath.Join(m.Path, filepath.FromSlash(f)))
+		}
+		for _, f := range c.SDKMods {
+			if err := p.addSDKMods(filepath.Join(m.Path, filepath.FromSlash(f))); err != nil {
+				return err
+			}
 		}
 		for _, f := range c.BlobsFolders {
 			if err := p.addBlobsFolder(filepath.Join(m.Path, filepath.FromSlash(f))); err != nil && !errors.Is(err, fs.ErrNotExist) {

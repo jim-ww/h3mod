@@ -217,6 +217,8 @@ caches in `~/.cache/h3mod`.
   ModJPFiles script, including its `Retail/mods` files (h3mod removes only the
   files it placed)
 - Peacock: modded unlockables and contracts, `peacockPlugins`
+- `sdkMods` (h3mod only): folders copied into `Retail/mods`; the DLLs at
+  their top are ZHMModSDK mods, enabled in `mods.ini` when first deployed
 
 Other mod scripts are reported by `status` and `deploy`.
 

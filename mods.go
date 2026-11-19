@@ -74,6 +74,9 @@ type ManifestContent struct {
 	LoadAfter          []loadRule   `json:"loadAfter"`
 	PeacockPlugins     []string     `json:"peacockPlugins"` // plugin files Peacock runs
 	BlobsFolders       []string     `json:"blobsFolders"`   // files served as online resources
+	// SDKMods are folders copied into Retail/mods; the DLLs at their top are
+	// ZHMModSDK mods, enabled in mods.ini when first placed. h3mod's own.
+	SDKMods []string `json:"sdkMods"`
 
 	// Localisation is {language: {string ID: text}} for the global LOCR;
 	// LocalisationOverrides is {LOCR: {language: {decimal hash: text}}};
