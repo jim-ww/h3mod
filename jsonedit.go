@@ -292,7 +292,12 @@ func (d *Deployer) applyJSONEdit(p *Plan, e *jsonEdit, load func(uint64, string)
 		var buf bytes.Buffer
 		e.doc.encode(&buf)
 		p.put(0, rawResource(hash, "JSON", nil, buf.Bytes()))
-		p.Server.addContract(id, e.doc)
+		// "SMF": {"peacock": false} keeps a contract out of the deploy
+		// summary: in the game's files only, for mods whose Peacock plugin
+		// serves it.
+		if v := e.doc.get("SMF", "peacock"); v == nil || string(v.raw) != "false" {
+			p.Server.addContract(id, e.doc)
+		}
 	case "patch":
 		ed, err := load(e.target, e.typ)
 		if err != nil {

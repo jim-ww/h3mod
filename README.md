@@ -217,6 +217,9 @@ caches in `~/.cache/h3mod`.
   ModJPFiles script, including its `Retail/mods` files (h3mod removes only the
   files it placed)
 - Peacock: modded unlockables and contracts, `peacockPlugins`
+- `"SMF": {"peacock": false}` in a `.contract.json` (h3mod only): the
+  contract goes into the game's files but not to Peacock, for mods whose
+  Peacock plugin serves it
 - `sdkMods` (h3mod only): folders copied into `Retail/mods`; the DLLs at
   their top are ZHMModSDK mods, enabled in `mods.ini` when first deployed
 
