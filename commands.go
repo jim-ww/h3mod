@@ -275,6 +275,31 @@ ones drop out of the load order.`,
 		RunE:  func(*cobra.Command, []string) error { return newDeployer(c.cfg).Undeploy() },
 	})
 
+	root.AddGroup(&cobra.Group{ID: "files", Title: "Game files:"})
+	var extractDir string
+	var extractRefs, extractMods bool
+	extract := &cobra.Command{
+		Use:   "extract <path|hash>...",
+		Short: "Print game resources by path or hash (newest patch wins)",
+		Long: `Print game resources by path or hash, the newest patch winning.
+
+A path is hashed as the game does, e.g.
+  [assembly:/_pro/scenes/missions/thefacility/location_interior.brick].pc_entitytype
+16 hex digits are a hash. Data goes to stdout, or with -o one HASH.TYPE file
+each into a folder. --refs prints a resource's type, archive and references,
+named from the hash list.`,
+		GroupID: "files",
+		Args:    cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return extractResources(c.cfg, args, extractDir, extractRefs, extractMods, cmd.OutOrStdout())
+		},
+	}
+	extract.Flags().StringVarP(&extractDir, "out", "o", "", "write one file per resource into this folder")
+	extract.Flags().BoolVar(&extractRefs, "refs", false, "print type, archive and references instead of data")
+	extract.Flags().BoolVar(&extractMods, "mods", false, "include deployed mod output")
+	extract.MarkFlagDirname("out")
+	root.AddCommand(extract)
+
 	root.AddGroup(&cobra.Group{ID: "sdk", Title: "ZHMModSDK:"})
 	sdk := &cobra.Command{
 		Use:     "sdk",

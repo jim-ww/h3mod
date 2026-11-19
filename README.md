@@ -118,6 +118,9 @@ to `h3mod.log` next to the config.
                                    take load order, options and intro setting from SMF (again)
     deploy [--skip-unsupported] [--skip-intro=false] [-o dir]
     undeploy
+    extract [-o dir] [--refs] [--mods] <path|hash>...
+                                   print game resources by path or hash (newest patch wins);
+                                   --refs: type, archive and references; --mods: with deployed mods
     sdk [install | uninstall | enable | disable | mod <name> [on|off]]
                                    ZHMModSDK: status, install/update, loader switch, its mods
     self-update [--yes]            update h3mod itself (release installs)

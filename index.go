@@ -24,6 +24,12 @@ type archiveFile struct {
 
 // vanillaArchives lists game archives (not mod output), oldest first.
 func vanillaArchives(runtime string) ([]archiveFile, error) {
+	return gameArchives(runtime, false)
+}
+
+// gameArchives lists game archives oldest first, with mod output (patches
+// from managedPatchMin up) when withMods is set.
+func gameArchives(runtime string, withMods bool) ([]archiveFile, error) {
 	ents, err := os.ReadDir(runtime)
 	if err != nil {
 		return nil, err
@@ -36,7 +42,7 @@ func vanillaArchives(runtime string) ([]archiveFile, error) {
 		}
 		c, _ := strconv.Atoi(m[1])
 		p, _ := strconv.Atoi(m[2])
-		if p >= managedPatchMin {
+		if p >= managedPatchMin && !withMods {
 			continue
 		}
 		out = append(out, archiveFile{filepath.Join(runtime, e.Name()), c, p})
@@ -48,7 +54,12 @@ func vanillaArchives(runtime string) ([]archiveFile, error) {
 }
 
 func loadIndex(runtime string) (*Index, error) {
-	archives, err := vanillaArchives(runtime)
+	return loadIndexWith(runtime, false)
+}
+
+// loadIndexWith indexes the game archives, with mod output if withMods.
+func loadIndexWith(runtime string, withMods bool) (*Index, error) {
+	archives, err := gameArchives(runtime, withMods)
 	if err != nil {
 		return nil, err
 	}
